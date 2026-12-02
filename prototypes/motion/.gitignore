@@ -1,0 +1,4 @@
+node_modules/
+out/
+# Derived from snapshots/ by extract.py; data is never committed
+src/data.json
