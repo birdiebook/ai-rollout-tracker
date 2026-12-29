@@ -1,5 +1,5 @@
-<!-- Start page /next/ (W5): "AI-flödet denna månad" (docs/steg3/hemsida_vision.md 3.1). Headline sentence from the
-     data, the chain L1→L9 as the spine, three question cards, the state stripes and the ways on. Components and the
+<!-- Start page /next/ (W5): one answer first, the rest folded (docs/beslutslogg.md 2026-12-29). The hero says which
+     branches change pace; the chain, the three questions, the state stripes and the method notes open on demand. Components and the
      view model live in $lib/start/; data comes only through the typed loaders (+page.server.ts). -->
 <script lang="ts">
   import { resolve } from '$app/paths';
@@ -8,11 +8,11 @@
   import CalendarChart from '$lib/start/CalendarChart.svelte';
   import Chain from '$lib/start/Chain.svelte';
   import Changed from '$lib/start/Changed.svelte';
-  import Explore from '$lib/start/Explore.svelte';
+  import Fold from '$lib/start/Fold.svelte';
   import ForecastDots from '$lib/start/ForecastDots.svelte';
   import Hero from '$lib/start/Hero.svelte';
   import NowDots from '$lib/start/NowDots.svelte';
-  import QuestionCard from '$lib/start/QuestionCard.svelte';
+  import RecordNotes from '$lib/start/RecordNotes.svelte';
   import StateStripes from '$lib/start/StateStripes.svelte';
   import { moveCounts, upcoming } from '$lib/start/model';
 
@@ -32,20 +32,15 @@
 <Hero start={s} />
 
 <p class="story-entry">
-  <a href={resolve('/manad/[manad]', { manad: s.record.month })}>Månadens berättelse, {periodLabel(s.record.month, true)} <span aria-hidden="true">→</span></a>
-  <span class="note">det som hände enligt den förregistrerade urvalsregeln, kort för kort</span>
+  <a href={resolve('/manad/[manad]', { manad: s.record.month })}>Vad hände i {periodLabel(s.record.month, true).split(' ')[0]}? <span aria-hidden="true">→</span></a>
 </p>
-{#if data.report}
-  <p class="report-entry">
-    <a href={resolve('/kvartal/[kvartal]', { kvartal: data.report.quarter })}>Kvartalsrapporten, {data.report.quarter_sv}{data.report.kind === 'rekonstruerad' ? ' (rekonstruerad)' : ''} <span aria-hidden="true">→</span></a>
-    <span class="note">kedjan, flödena, prognoserna och regimen över kvartalet</span>
-  </p>
-{/if}
 
-<Chain start={s} />
+<div class="folds">
+  <Fold id="chain" title="Hela kedjan, från förmåga till el">
+    <Chain start={s} />
+  </Fold>
 
-<section class="grid3 questions" aria-label="Tre frågor">
-  <QuestionCard n={1} id="q-now" question="Var står vi nu?">
+  <Fold n={1} id="q-now" title="Var står vi nu?">
     {#snippet answer()}
       {#if moves.n && s.headline.prevMonth}
         Sedan {periodLabel(s.headline.prevMonth, true)} har {moves.up} {moves.up === 1 ? 'gren' : 'grenar'} fått högre index,
@@ -55,9 +50,9 @@
       {/if}
     {/snippet}
     <NowDots start={s} />
-  </QuestionCard>
+  </Fold>
 
-  <QuestionCard n={2} id="q-ahead" question="Vart är vi på väg?">
+  <Fold n={2} id="q-ahead" title="Vart är vi på väg?">
     {#snippet answer()}
       {#if s.forecast}
         Senaste skarpa prognos: {s.forecast.label} {fmt(s.forecast.value, s.forecast.decimals)} {s.forecast.unit} för
@@ -72,9 +67,9 @@
     <CalendarChart start={s} />
     {#if s.forecast}<ForecastDots forecast={s.forecast} />{/if}
     {#if s.calibration}<Calibration c={s.calibration} />{/if}
-  </QuestionCard>
+  </Fold>
 
-  <QuestionCard n={3} id="q-changed" question="Har något fundamentalt ändrats?">
+  <Fold n={3} id="q-changed" title="Har något fundamentalt ändrats?">
     {#snippet answer()}
       {#if s.regime.available}
         {shifts.length === 0
@@ -85,46 +80,38 @@
       {/if}
     {/snippet}
     <Changed start={s} />
-  </QuestionCard>
-</section>
+    <p class="more"><a href={resolve('/regim')}>Mer om regimen</a> <a href={resolve('/avstamningar')}>Alla avstämningar</a></p>
+  </Fold>
 
-<section aria-labelledby="stripes-h">
-  <h2 id="stripes-h">Hur tillstånden har skiftat</h2>
-  <p class="note intro">Varje ruta är en gren en månad. Färgen säger riktning, inte om det är bra eller dåligt.</p>
-  <div class="panel"><StateStripes start={s} /></div>
-</section>
+  <Fold id="stripes-sec" title="Hur har det skiftat över tid?">
+    {#snippet answer()}Varje ruta är en gren en månad. Färgen säger riktning, inte om det är bra eller dåligt.{/snippet}
+    <StateStripes start={s} />
+  </Fold>
 
-<Explore start={s} />
+  <Fold id="notes" title="Så är läget räknat">
+    <RecordNotes start={s} />
+    {#if data.report}
+      <p class="more report-entry">
+        <a href={resolve('/kvartal/[kvartal]', { kvartal: data.report.quarter })}>Kvartalsrapporten, {data.report.quarter_sv}{data.report.kind === 'rekonstruerad' ? ' (rekonstruerad)' : ''}</a>
+      </p>
+    {/if}
+  </Fold>
+</div>
 
 <style>
-  .questions {
-    align-items: start;
-  }
-  .intro {
-    margin: 0 0 10px;
-  }
   .story-entry {
-    margin: 6px 0 18px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    align-items: baseline;
-  }
-  .story-entry a {
+    margin: 24px 0 32px;
+    font-size: 17px;
     font-weight: 600;
   }
-  /* W14: the quarterly report's entry, right under the monthly story's and in the same form */
-  .story-entry:has(+ .report-entry) {
-    margin-bottom: 4px;
+  .folds {
+    border-bottom: 1px solid var(--c-grid);
   }
-  .report-entry {
-    margin: 0 0 18px;
+  .more {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
-    align-items: baseline;
-  }
-  .report-entry a {
-    font-weight: 600;
+    gap: 8px 20px;
+    margin: 0;
+    font-size: 15px;
   }
 </style>

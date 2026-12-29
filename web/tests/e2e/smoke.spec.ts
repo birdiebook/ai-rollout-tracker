@@ -53,6 +53,7 @@ test('theme toggle switches and remembers the theme', async ({ page }) => {
 test('table view toggle shows the same numbers as a table', async ({ page }) => {
   await page.goto('');
   await page.waitForLoadState('networkidle');
+  await page.locator('#stripes-sec > summary').click();
   await page.locator('#stripes summary').click();
   await expect(page.locator('#stripes-table table')).toBeVisible();
   await expect(page.locator('#stripes-chart')).toBeVisible(); // WX2: the table opens under the chart

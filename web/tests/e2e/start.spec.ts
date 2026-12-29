@@ -1,7 +1,13 @@
-// Start page (W5): headline from the data, the chain L1→L9 in both layouts, three question cards, stripes with the
-// record status, and the ways on. Runs against whatever bundle the build used (fixtures or a real one).
+// Start page (W5): one generated answer first, everything else in closed folds: the chain L1→L9 in both layouts,
+// three questions, stripes with the record status and the notes. Runs against whatever bundle the build used (fixtures or a real one).
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Open one fold; the start page shows only the answer until then. */
+async function open(page: Page, id: string) {
+  await page.goto('', { waitUntil: 'networkidle' });
+  await page.locator(`#${id} > summary`).click();
+}
 
 const ov = JSON.parse(readFileSync('static/data/overview.json', 'utf-8')) as {
   headline: { sentence: string };
@@ -10,16 +16,35 @@ const ov = JSON.parse(readFileSync('static/data/overview.json', 'utf-8')) as {
   branches: { code: string }[];
 };
 
-test('the headline is the sentence generated from the data', async ({ page }) => {
+test('the first view is one answer, with every branch once and all folds closed', async ({ page }) => {
   await page.goto('');
-  await expect(page.locator('h1')).toHaveText(ov.headline.sentence);
+  await expect(page.locator('h1')).toHaveText(/område/);
+  const links = page.locator('.hero a[href*="/gren/"]');
+  await expect(links).toHaveCount(ov.branches.length);
+  await expect(page.locator('details.fold')).toHaveCount(6);
+  await expect(page.locator('details.fold[open]')).toHaveCount(0);
+  // the point of the page: a first view that can be read at a glance
+  const words = (await page.locator('main').innerText()).split(/\s+/).length;
+  expect(words).toBeLessThan(150);
+  // a reconstructed month says so next to the answer; a live one is the normal case and is named in the notes
+  await expect(page.locator('.hero .badge')).toHaveCount(ov.record.status === 'live' ? 0 : 1);
+});
+
+test('the notes carry the recorded sentence and the record status', async ({ page }) => {
+  await open(page, 'notes');
+  await expect(page.getByTestId('record-sentence')).toHaveText(ov.headline.sentence);
   await expect(page.getByTestId('chain-sentence')).toHaveText(/^I kedjan: .+\.$/);
-  // the record status sits next to the headline
-  await expect(page.locator('.hero .badge')).toHaveAttribute('data-status', ov.record.status === 'live' ? 'live' : 'recon');
+  await expect(page.locator('#notes .badge')).toHaveAttribute('data-status', ov.record.status === 'live' ? 'live' : 'recon');
+});
+
+test('a section link opens the fold it points into', async ({ page }) => {
+  await page.goto('#avsnitt=q-ahead-h');
+  await expect(page.locator('#q-ahead')).toHaveAttribute('open', '');
+  await expect(page.locator('#calendar svg[role="img"]')).toBeVisible();
 });
 
 test('the chain shows L1–L9 in the layout that fits the viewport', async ({ page }, info) => {
-  await page.goto('');
+  await open(page, 'chain');
   const spine = page.locator('ol.spine');
   const list = page.locator('ol.list');
   if (info.project.name === 'mobile') {
@@ -42,23 +67,23 @@ test('the chain shows L1–L9 in the layout that fits the viewport', async ({ pa
 });
 
 test('a branch in the chain leads to its page', async ({ page }, info) => {
-  await page.goto('');
-  await page.waitForLoadState('networkidle');
+  await open(page, 'chain');
   const scope = info.project.name === 'mobile' ? page.locator('ol.list li[data-lead="L6"]') : page.locator('ol.spine');
   if (info.project.name === 'mobile') await scope.locator('summary').click();
   await scope.getByRole('link', { name: /^G6 / }).first().click();
   await expect(page).toHaveURL(/\/gren\/G6\/$/);
 });
 
-test('three question cards, each with pictures and generated answers', async ({ page }) => {
+test('three questions, each with pictures and generated answers', async ({ page }) => {
   await page.goto('');
-  const cards = page.locator('article[data-question]');
+  const cards = page.locator('details[data-question]');
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0).getByRole('heading', { level: 2 })).toHaveText('Var står vi nu?');
   await expect(cards.nth(1).getByRole('heading', { level: 2 })).toHaveText('Vart är vi på väg?');
   await expect(cards.nth(2).getByRole('heading', { level: 2 })).toHaveText('Har något fundamentalt ändrats?');
   // Q1: one row per branch with a dot
   await expect(page.locator('#now svg g.row')).toHaveCount(ov.branches.length);
+  await page.locator('#q-ahead > summary').click();
   // Q2: the calendar is a timeline, the backtest is always labelled as such
   await expect(page.locator('#calendar svg[role="img"]')).toBeVisible();
   const cal = page.locator('#calibration');

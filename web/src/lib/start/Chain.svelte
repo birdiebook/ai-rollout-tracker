@@ -49,10 +49,7 @@
 {/snippet}
 
 <section class="chain-sec" aria-labelledby="chain-h">
-  <div class="sec-head">
-    <h2 id="chain-h">Kedjan från förmåga till el</h2>
-    <StatusBadge {status} />
-  </div>
+  <StatusBadge {status} />
   <p class="note key">
     <span><span aria-hidden="true" style:color="var(--c-acc)">▲</span> ökar takten</span>
     <span><span aria-hidden="true" style:color="var(--c-stb)">●</span> oförändrad takt</span>
@@ -126,12 +123,6 @@
 </section>
 
 <style>
-  .sec-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
-  }
   .key {
     display: flex;
     flex-wrap: wrap;

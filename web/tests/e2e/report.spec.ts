@@ -56,7 +56,8 @@ test('the rail marks the section in view', async ({ page }, info) => {
 });
 
 test('the start page leads to the latest report', async ({ page }) => {
-  await page.goto('');
+  await page.goto('', { waitUntil: 'networkidle' });
+  await page.locator('#notes > summary').click();
   await page.locator('.report-entry a').click();
   await expect(page).toHaveURL(new RegExp(`/kvartal/${doc.quarter}/$`));
   await expect(page.locator('article.report')).toBeVisible();

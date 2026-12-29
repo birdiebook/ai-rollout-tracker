@@ -1,4 +1,5 @@
-<!-- W12: the main menu. Flödet is current on lead, branch and series pages too (they are the chain's depth). -->
+<!-- W12: the main menu. Flödet is current on lead, branch and series pages too (they are the chain's depth).
+     Four items, one row on a phone. Avstämningar and Regim are reached from the start page's third question and search. -->
 <script lang="ts">
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
@@ -11,8 +12,6 @@
       match: (p: string) => [resolve('/flode'), resolve('/gren'), resolve('/serie')].some((x) => p.startsWith(x))
     },
     { href: resolve('/prognoser'), label: 'Prognoser', match: (p: string) => p.startsWith(resolve('/prognoser')) },
-    { href: resolve('/avstamningar'), label: 'Avstämningar', match: (p: string) => p.startsWith(resolve('/avstamningar')) },
-    { href: resolve('/regim'), label: 'Regim', match: (p: string) => p.startsWith(resolve('/regim')) },
     { href: resolve('/metod'), label: 'Metod', match: (p: string) => p.startsWith(resolve('/metod')) }
   ];
   const path = $derived(page.url.pathname.replace(/\/?$/, '/'));

@@ -63,6 +63,7 @@ test('a large table is drawn when it is opened (R-W2 P1)', async ({ page }) => {
 test('charts are drawn live after load, and the hover tip is not a live region (R-W2)', async ({ page }) => {
   await page.goto('', { waitUntil: 'networkidle' });
   await expect.poll(() => page.locator('figure.chart svg[role="img"]:not([data-live])').count()).toBe(0);
+  await page.locator('#stripes-sec > summary').click();
   const cell = page.locator('#stripes-chart rect.cell').first();
   await cell.hover();
   await expect(page.locator('#stripes .tip')).toBeVisible();
@@ -91,7 +92,7 @@ test('start page: a reconstructed record is marked at the heading, a live one is
   await page.goto('', { waitUntil: 'networkidle' });
   if (overview.record.status === 'live') {
     await expect(page.locator('[data-testid="recon-note"]')).toHaveCount(0);
-    await expect(page.locator('.hero .badge')).toHaveAttribute('data-status', 'live');
+    await expect(page.locator('.hero .badge')).toHaveCount(0); // live is the normal case; named in the notes fold
   } else {
     await expect(page.locator('.hero .badge.prominent[data-status="recon"]')).toContainText('Rekonstruerat läge');
     await expect(page.locator('[data-testid="recon-note"]')).toBeVisible();

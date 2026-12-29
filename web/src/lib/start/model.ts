@@ -192,6 +192,19 @@ export function countsSentence(counts: Partial<Record<State, number>>): string {
   return `Av ${n} grenar med tillstånd: ${svNumber(a)} accelererar, ${svNumber(s)} ${s === 1 ? 'är stabil' : 'är stabila'} och ${svNumber(b)} bromsar in.`;
 }
 
+/** The start page's headline in everyday words, from the same counts as the pipeline's sentence:
+ *  "3 områden ökar takten, 1 är oförändrat och 1 bromsar in." States in a fixed order, empty ones left out. */
+export function plainSentence(counts: Partial<Record<State, number>>): string {
+  const [a, s, b] = WITH_STATE.map((k) => counts[k] ?? 0);
+  const parts = [
+    { n: a, one: 'ökar takten', many: 'ökar takten' },
+    { n: s, one: 'är oförändrat', many: 'är oförändrade' },
+    { n: b, one: 'bromsar in', many: 'bromsar in' }
+  ].filter((p) => p.n > 0);
+  if (!parts.length) return 'Inget område har ännu tillräckligt många källor.';
+  return `${joinSv(parts.map((p, i) => `${p.n}${i ? '' : p.n === 1 ? ' område' : ' områden'} ${p.n === 1 ? p.one : p.many}`))}.`;
+}
+
 /** Index v2 against v1 in one neutral sentence: which branches v1 (one vote per series) would put in another state. */
 export function v1Sentence(branches: Pick<BranchView, 'code' | 'state' | 'state_v1' | 'rule_version'>[]): string {
   // "för få källor" against "för få serier" is the same picture (no state), so only a real difference is named

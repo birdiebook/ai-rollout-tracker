@@ -181,7 +181,8 @@ test('a plain anchor and a section on a branch page scroll there', async ({ page
 });
 
 test('the chain on the start page links each lead to its own page', async ({ page }, info) => {
-  await page.goto('');
+  await page.goto('', { waitUntil: 'networkidle' });
+  await page.locator('#chain > summary').click();
   if (info.project.name === 'mobile') {
     const row = page.locator('ol.list li[data-lead="L3"]');
     await row.locator('summary').click();
@@ -205,7 +206,7 @@ test('the header fits: brand, menu, search and theme reachable without overflow'
   // targets at least 24 px (WCAG 2.2 target size), current page marked
   for (const a of await header.locator('nav a').all()) expect((await a.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(24);
   await expect(header.locator('nav a[aria-current="page"]')).toHaveText('Flödet');
-  await expect(header.locator('nav a')).toHaveText(['Läget', 'Flödet', 'Prognoser', 'Avstämningar', 'Regim', 'Metod']);
+  await expect(header.locator('nav a')).toHaveText(['Läget', 'Flödet', 'Prognoser', 'Metod']);
   if (info.project.name === 'mobile') expect(box?.height ?? 0).toBeLessThan(150);
   else expect(box?.height ?? 0).toBeLessThan(80);
 });

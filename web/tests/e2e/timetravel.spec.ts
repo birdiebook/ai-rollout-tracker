@@ -99,7 +99,7 @@ test('as_of follows the links between pages, and "I dag" returns to today', asyn
   await page.getByRole('button', { name: 'I dag' }).first().click();
   expect(asOfInUrl(page)).toBeNull();
   await expect(page.locator('[data-tt="view"]')).toHaveCount(0);
-  await expect(page.locator('#stripes-chart')).toBeVisible(); // W5's start page is back
+  await expect(page.locator('details.fold').first()).toBeVisible(); // today's start page is back
   // and the links no longer carry the old day
   await page.getByRole('navigation', { name: 'Huvudmeny' }).getByRole('link', { name: 'Flödet' }).click();
   await expect(page).toHaveURL(/\/flode\/$/);

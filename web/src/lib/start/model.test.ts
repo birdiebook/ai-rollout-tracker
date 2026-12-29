@@ -13,6 +13,7 @@ import {
   focusNowcast,
   forecastQuantiles,
   joinSv,
+  plainSentence,
   latestForecast,
   leadRanges,
   moveCounts,
@@ -118,6 +119,15 @@ describe('selection', () => {
     expect(s.months).toHaveLength(24);
     expect(s.months[0]).toBe(months[6]);
     expect(s.index[23]).toBeCloseTo(29 / 30);
+  });
+});
+
+describe('plainSentence', () => {
+  it('says the counts in plain words, in a fixed order, without empty states', () => {
+    expect(plainSentence({ accelererar: 3, stabil: 1, 'bromsar in': 1 })).toBe('3 områden ökar takten, 1 är oförändrat och 1 bromsar in.');
+    expect(plainSentence({ stabil: 2 })).toBe('2 områden är oförändrade.');
+    expect(plainSentence({ 'bromsar in': 1 })).toBe('1 område bromsar in.');
+    expect(plainSentence({})).toBe('Inget område har ännu tillräckligt många källor.');
   });
 });
 

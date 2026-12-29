@@ -4,6 +4,7 @@
   import '$lib/design/base.css';
   import { tokensCss } from '$lib/design/tokens';
   import { resolve } from '$app/paths';
+  import { page } from '$app/state';
   import ThemeToggle from '$lib/components/ThemeToggle.svelte';
   import TimeTravel from '$lib/timetravel/TimeTravel.svelte';
   import MainNav from '$lib/nav/MainNav.svelte';
@@ -54,7 +55,7 @@
 
 <main id="main" class="wrap" tabindex="-1">
   <TimeTravel>{@render children()}</TimeTravel>
-  <ShareCite cite={data.meta.cite} url={data.meta.url} />
+  <ShareCite cite={data.meta.cite} url={data.meta.url} folded={page.route.id === '/'} />
 </main>
 
 <footer class="wrap">

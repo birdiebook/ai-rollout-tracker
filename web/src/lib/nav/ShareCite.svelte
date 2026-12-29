@@ -11,7 +11,8 @@
   import { asOfOf, sectionOf, slugify, withSection } from './hash';
   import type { Citation } from './meta';
 
-  let { cite, url }: { cite: Citation; url: string } = $props();
+  // folded: the start page shows one quiet row instead of the full panel
+  let { cite, url, folded = false }: { cite: Citation; url: string; folded?: boolean } = $props();
 
   interface Sec {
     id: string;
@@ -67,6 +68,8 @@
     if (!id) return;
     const el = document.getElementById(id);
     if (!el || id === 'main' || root?.contains(el)) return;
+    // a section can sit in a closed fold (start page): open every one around it first
+    for (let d = el.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
     el.scrollIntoView({ block: 'start', behavior: reduce() ? 'auto' : behavior });
     const h = el.matches('h2, h3') ? el : el.querySelector<HTMLElement>('h2, h3');
     if (h) {
@@ -109,8 +112,7 @@
   }
 </script>
 
-<section class="share" aria-labelledby="dela-h" bind:this={root}>
-  <h2 id="dela-h">Dela och citera</h2>
+{#snippet body()}
   <div class="cite">
     <p class="cite-text" id="cite-text"><span class="visually-hidden">Citering: </span>{text}</p>
     <div class="btns">
@@ -129,9 +131,35 @@
       </ul>
     </nav>
   {/if}
-</section>
+{/snippet}
+
+{#if folded}
+  <details class="share-fold" bind:this={root}>
+    <summary>Dela och citera</summary>
+    <section class="share" aria-label="Dela och citera">{@render body()}</section>
+  </details>
+{:else}
+  <section class="share" aria-labelledby="dela-h" bind:this={root}>
+    <h2 id="dela-h">Dela och citera</h2>
+    {@render body()}
+  </section>
+{/if}
 
 <style>
+  .share-fold {
+    margin-top: 28px;
+  }
+  .share-fold summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    font-size: var(--fs-small);
+    color: var(--c-ink-2);
+  }
+  .share-fold .share {
+    margin-top: 4px;
+  }
   .share {
     margin: 40px 0 0;
     padding: 16px 18px;

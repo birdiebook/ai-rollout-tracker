@@ -114,7 +114,7 @@
   </section>
 {:else}
   <div class="bar off">
-    <button bind:this={opener} type="button" class="chip" onclick={start}>Tidsresa: vad visste vi den …?</button>
+    <button bind:this={opener} type="button" class="chip" aria-label="Tidsresa: vad visste vi den …?" onclick={start}>Tidsresa</button>
   </div>
 {/if}
 
