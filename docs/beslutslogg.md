@@ -1769,10 +1769,12 @@ Johannes svarade "kör på dina rekommendationer" på tre rekommendationer samma
 
 - **Skäl.** Johannes: man blir överväldigad av information, både det visuella och texten måste skalas ner.
 - **Val.** Startsidan visar ett svar: en genererad mening i vardagsord och grenarna grupperade efter takt (ökar, oförändrad,
-  bromsar in, för lite data), utan koder och index. Kedjan, de tre frågorna, tillståndens historik och räknesättet ligger i
+  bromsar in), utan koder och index. Kedjan, de tre frågorna, tillståndens historik och räknesättet ligger i
   sex hopfällda rader. "Dela och citera" är hopfälld på startsidan. Huvudmenyn har fyra val; Avstämningar och Regim nås
   från "Har något fundamentalt ändrats?" och sökningen.
 - **Oförändrat.** Alla diagram, siffror och regler finns kvar i sidan. Den registrerade meningen ur underlaget står under "Så är
   läget räknat". En rekonstruerad månad märks fortfarande vid rubriken (R-W3).
 - **Tappar.** Kedjan och posternas status (skarp) syns inte längre utan ett tryck. Rutorna "Gå vidare" är borttagna.
-- **Spärr.** Ett webbläsartest kräver under 150 ord i startsidans första vy.
+- **Spärr.** Ett webbläsartest kräver under 80 ord i startsidans första vy.
+- **Tillägg samma dag.** Johannes ville ha mindre text: raden om grenar med för lite data ligger nu under "Så är läget räknat", och
+  sidfoten visas inte på startsidan.

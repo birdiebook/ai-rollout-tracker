@@ -3,15 +3,21 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { StatusBadge, Term, dateLabel, fmt } from '$lib/design';
-  import type { StartData } from './model';
+  import { NO_STATE, type StartData } from './model';
 
   let { start }: { start: StartData } = $props();
   const h = $derived(start.headline);
+  const unknown = $derived(start.branches.filter((b) => NO_STATE.includes(b.state)));
   const recon = $derived(start.record.status !== 'live');
 </script>
 
 <div class="notes">
   <p><span data-testid="record-sentence">{h.sentence}</span> <StatusBadge status={recon ? 'recon' : 'live'} /></p>
+  {#if unknown.length}
+    <p data-testid="unknown">
+      För lite data för att säga: {#each unknown as b, i (b.code)}{#if i}{i === unknown.length - 1 ? ' och ' : ', '}{/if}<a href={resolve('/gren/[id]', { id: b.code })}>{b.name.charAt(0).toLowerCase() + b.name.slice(1)}</a>{/each}.
+    </p>
+  {/if}
   <p data-testid="chain-sentence">{h.chainSentence}</p>
   {#if h.v1Sentence}
     <p data-testid="v1-sentence">

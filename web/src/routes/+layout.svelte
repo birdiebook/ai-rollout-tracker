@@ -58,7 +58,8 @@
   <ShareCite cite={data.meta.cite} url={data.meta.url} folded={page.route.id === '/'} />
 </main>
 
-<footer class="wrap">
+<!-- the start page stays quiet: its record and data facts are in the notes fold. Under time travel it names the day. -->
+<footer class="wrap" class:quiet={page.route.id === '/' && !tt.active}>
   <p>
     Byggd från site_bundle (schema {data.site.schemaVersion}){#if data.site.build.sha}, commit
       <code>{data.site.build.sha.slice(0, 7)}</code>{/if}. Underlag:
@@ -127,6 +128,9 @@
     border-radius: var(--radius-md);
     font-size: var(--fs-small);
     color: var(--c-ink-2);
+  }
+  footer.quiet {
+    display: none;
   }
   footer {
     margin-top: 40px;

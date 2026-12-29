@@ -19,13 +19,14 @@ const ov = JSON.parse(readFileSync('static/data/overview.json', 'utf-8')) as {
 test('the first view is one answer, with every branch once and all folds closed', async ({ page }) => {
   await page.goto('');
   await expect(page.locator('h1')).toHaveText(/område/);
-  const links = page.locator('.hero a[href*="/gren/"]');
-  await expect(links).toHaveCount(ov.branches.length);
+  // branches with a state are in the hero, the rest are named in the notes: together every branch once
+  const hero = await page.locator('.hero dd a[href*="/gren/"]').count();
+  expect(hero + (await page.getByTestId('unknown').locator('a').count())).toBe(ov.branches.length);
   await expect(page.locator('details.fold')).toHaveCount(6);
   await expect(page.locator('details.fold[open]')).toHaveCount(0);
   // the point of the page: a first view that can be read at a glance
   const words = (await page.locator('main').innerText()).split(/\s+/).length;
-  expect(words).toBeLessThan(150);
+  expect(words).toBeLessThan(80);
   // a reconstructed month says so next to the answer; a live one is the normal case and is named in the notes
   await expect(page.locator('.hero .badge')).toHaveCount(ov.record.status === 'live' ? 0 : 1);
 });
